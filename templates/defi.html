@@ -1,0 +1,142 @@
+{# templates/defi.html #}
+{% extends "base.html" %}
+{% block title %}DeFi Swap{% endblock %}
+
+{% block content %}
+<div class="defi-wrapper">
+
+  <section class="swap-column">
+    <div class="swap-card" id="swapCard">
+      <div class="swap-card__header">
+        <div>
+          <h1>Swap Tokens</h1>
+          <p class="swap-card__subtitle">Manual swaps route through your Deflex price indexer.</p>
+        </div>
+        <div class="slippage-control" id="slippageControl">
+          <button type="button" id="slippageButton" class="pill-button">
+            Slippage: <span id="slipValue">0.5%</span>
+          </button>
+          <div class="slippage-menu hidden" id="slippageMenu">
+            <button type="button" data-slippage="0.1">0.1%</button>
+            <button type="button" data-slippage="0.5" class="active">0.5%</button>
+            <button type="button" data-slippage="1">1.0%</button>
+            <button type="button" data-slippage="3">3.0%</button>
+            <div class="slippage-custom">
+              <label for="customSlippageInput">Custom</label>
+              <div class="slippage-custom__row">
+                <input type="number" id="customSlippageInput" min="0" step="0.1" placeholder="0.5" />
+                <button type="button" id="applyCustomSlippage">Apply</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="swap-mode" id="swapModePicker">
+        <button type="button" class="mode-button active" data-mode="fixed_input" id="modeExactIn">Exact In</button>
+        <button type="button" class="mode-button" data-mode="fixed_output" id="modeExactOut">Exact Out</button>
+      </div>
+
+      <div class="swap-section" data-side="from">
+        <div class="swap-section__header">
+          <span>From</span>
+          <span class="swap-balance" id="fromBalance">Balance: —</span>
+        </div>
+        <div class="swap-section__body">
+          <input type="number" id="fromAmount" placeholder="0.0" inputmode="decimal" step="any" min="0" />
+          <button type="button" class="token-chip" data-side="from" id="fromTokenButton">
+            <img id="fromTokenIcon" src="{{ url_for('static', filename='icons/default.png') }}" alt="From token" />
+            <span id="fromTokenSymbol">USDC</span>
+            <span class="chevron">▾</span>
+          </button>
+        </div>
+        <div class="swap-section__footer">
+          <div class="percentage-group" id="percentButtons">
+            <button type="button" data-percent="10">10%</button>
+            <button type="button" data-percent="25">25%</button>
+            <button type="button" data-percent="50">50%</button>
+            <button type="button" data-percent="75">75%</button>
+            <button type="button" data-percent="100">Max</button>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" id="swapDirectionButton" class="swap-direction-button" title="Switch tokens">
+        <span>⇅</span>
+      </button>
+
+      <div class="swap-section" data-side="to">
+        <div class="swap-section__header">
+          <span>To</span>
+          <span class="swap-balance" id="toBalance">Balance: —</span>
+        </div>
+        <div class="swap-section__body">
+          <input type="number" id="toAmount" placeholder="0.0" inputmode="decimal" step="any" min="0" readonly />
+          <button type="button" class="token-chip" data-side="to" id="toTokenButton">
+            <img id="toTokenIcon" src="{{ url_for('static', filename='icons/default.png') }}" alt="To token" />
+            <span id="toTokenSymbol">ALGO</span>
+            <span class="chevron">▾</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="swap-summary" id="quoteSummary">
+        Enter an amount to fetch the latest Deflex quote.
+      </div>
+
+      <div class="swap-card__actions">
+        <button type="button" id="quoteButton">Get Quote</button>
+        <button type="button" id="swapButton" class="primary">Swap</button>
+      </div>
+
+      <div class="swap-feedback" id="swapFeedback"></div>
+    </div>
+  </section>
+
+  <section class="insight-column">
+    <div class="card insight-card">
+      <h2>Asset Insights</h2>
+      <p class="muted">Search Vestige for detailed metrics, liquidity, and charts before you trade.</p>
+
+      <div class="search-container">
+        <input
+          type="text"
+          id="assetSearch"
+          placeholder="Search by name, ticker, or ASA ID…"
+          autocomplete="off"
+        />
+        <ul id="assetDropdown" class="defi-dropdown"></ul>
+      </div>
+
+      <div id="assetDetails" class="insight-details">
+        <p class="muted">Select an asset to load Vestige stats and price chart.</p>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<div class="token-modal hidden" id="tokenModal" role="dialog" aria-modal="true" aria-labelledby="tokenModalTitle">
+  <div class="token-modal__card">
+    <div class="token-modal__header">
+      <h3 id="tokenModalTitle">Search Tokens</h3>
+      <button type="button" id="tokenModalClose" class="icon-button" aria-label="Close">×</button>
+    </div>
+    <input type="text" id="tokenSearchInput" class="token-modal__input" placeholder="Search by name, symbol, or ASA ID…" autocomplete="off" />
+    <ul id="tokenSearchResults" class="token-modal__list"></ul>
+  </div>
+</div>
+
+<div class="swap-confirmation hidden" id="swapConfirmModal" role="dialog" aria-modal="true" aria-labelledby="swapConfirmTitle">
+  <div class="swap-confirmation__card">
+    <h3 id="swapConfirmTitle">Swap Submitted</h3>
+    <p id="swapConfirmMessage"></p>
+    <div class="swap-confirmation__actions">
+      <a id="swapConfirmExplorer" href="#" target="_blank" rel="noopener">View on Pera</a>
+      <button type="button" id="swapConfirmClose">Close</button>
+    </div>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/defi.js') }}"></script>
+{% endblock %}

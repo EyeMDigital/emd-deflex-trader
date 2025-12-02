@@ -1,0 +1,240 @@
+{% extends "base.html" %}
+{% block title %}Auto-Trade{% endblock %}
+{% block content %}
+
+<div class="grid-container grid-three-column">
+  <div style="font-size:14px">
+    <div class="card">
+      <h3>Auto-Trader Configuration</h3>
+      <form id="autoTradeForm">
+        <label for="walletSelect">Select Wallet:</label>
+        <select id="walletSelect" name="wallet">
+          {% for wallet in TRADING_WALLETS %}
+            <option value="{{ wallet }}">{{ wallet }}</option>
+          {% endfor %}
+        </select>
+
+        <label for="assetSelect">Select Asset:</label>
+        <select id="assetSelect" name="asset">
+          <option value="">Select Asset</option>
+          {% for asset, asset_id in SUPPORTED_ASSETS.items() %}
+            <option value="{{ asset }}">{{ asset }}</option>
+          {% endfor %}
+        </select>
+
+        <label for="buyPrice">Buy Price:</label>
+        <input type="number" id="buyPrice" name="buyPrice" placeholder="Enter buy price" step="0.0000000001">
+
+        <label for="sellPrice">Sell Price:</label>
+        <input type="number" id="sellPrice" name="sellPrice" placeholder="Enter sell price" step="0.0000000001">
+
+        <label for="slippagePct">Slippage %</label>
+        <input type="number" id="slippagePct" name="slippagePct" placeholder="e.g., 0.10" step="0.01" value="0.10">
+        <small style="display:block; margin-top:4px; color:var(--muted-color);">Used when executing swaps for this wallet. Example: 0.10 means 0.10%.</small>
+
+        <label for="tradeMode" style="display:none">Trade Mode:</label>
+        <div class="switch-container" style="display:none">
+          <span>Profit</span>
+          <label class="switch">
+            <input type="checkbox" id="tradeMode">
+            <span class="slider round"></span>
+          </label>
+          <span>Accumulation</span>
+        </div>
+
+        <br><br>
+        <button type="submit">Save Configuration</button><br>
+        <button id="removeConfigBtn" style="display:none;">Remove Configuration</button>
+      </form>
+      <p style="font-size:12px">Each enabled wallet requires 10 CARD tokens in the Funding Wallet</p>
+      
+    </div>
+    <br>
+    <div>
+      {% if AUTO_TRADE_SETTINGS %}
+        <div class="bot-grid">
+          {% for wallet, settings in AUTO_TRADE_SETTINGS.items() %}
+            <div class="card">
+              <strong style="font-size:14px">{{ wallet }}</strong>
+              <label class="switch">
+                <input type="checkbox" id="toggle-{{ wallet }}" data-wallet="{{ wallet }}">
+                <span class="slider round"></span>
+              </label><br>
+              {{ settings.asset }}
+              Buy: {{ settings.buy_price }} Sell: {{ settings.sell_price }}
+              <br>
+              Mode: {{ settings.trade_mode }}
+              <br>
+              Slippage: {{ '%.2f' % (settings.get('slippage_pct', 0.1) | float) }}%
+              <br>
+              <span style="font-size:12px" id="balance-{{ wallet }}">Loading balances...</span>
+              <div id="total-value-{{ wallet }}" style="text-align:right; font-size:12px;">Loading value...</div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p>No active trading configurations.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <!-- ───── Embed Vestige Chart Iframe ───── -->
+      <iframe
+        id="assetChart"
+        src=""
+        width="100%"
+        height="350"
+        frameborder="0"
+        style="border:1px solid #ccc; border-radius:4px; margin-bottom:1rem;"
+      ></iframe>
+
+      <!-- ───── Chart Header & Stats ───── -->
+      <div id="chartInfo">
+        <h3 id="chartHeader"></h3>
+        <p style="font-size:12px">Select a supported asset to update the calculators. Quotes are current Deflex quotes for one unit of ASA in USDC. goBTC is quoted at .001 due to liquidity and price impact at full unit.</p>
+        <div id="chartStats" style="font-size:14px;"></div>
+      </div>
+
+      <!-- ───── Buy/Sell Percentage Calculator ───── -->
+      <div>
+        <h3>Buy/Sell Percentage Calculator</h3>
+        <p style="font-size:12px">Set your desired % drop/rise around the current price (auto-updates every minute).</p>
+        <div>
+          <label style="font-size:14px" for="buyPercent">Buy % Below:</label>
+          <input type="number" id="buyPercent" step="0.1" value="1">
+        </div>
+        <div>
+          <label style="font-size:14px" for="sellPercent">Sell % Above:</label>
+          <input type="number" id="sellPercent" step="0.1" value="1">
+        </div>
+        <div id="calcOutput" style="margin-top:10px; font-size:14px; font-weight:bold;"></div>
+      </div>
+
+      <!-- ───── What-If Price Slider ───── -->
+      <div style="margin-top:1rem;">
+        <h3>What-If Price Slider</h3>
+        <p style="font-size:14px">Explore the price at ±X % from the current price.</p>
+        <input type="range" id="changeSlider" min="-50" max="50" step="1" value="0" style="width:300px;">
+        <label id="sliderLabel"></label>
+        <div id="sliderOutput" style="margin-top:10px; font-size:14px; font-weight:bold;"></div>
+      </div>
+    </div>
+    <br>
+    <div class="card">
+      <h2>Transaction History</h2>
+      <p>Click a transaction for details</p>
+      <div id="transactionHistory">
+        Loading transactions...
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <h3>Supported Assets</h3>
+    </div>
+    <br>
+    {% for asset, asset_info in SUPPORTED_ASSETS.items() %}
+      <div class="card" style="border:none;">
+        <table style="width:100%; border-collapse:collapse; border:none;">
+          <tr>
+            <!-- Icon cell (25%) -->
+            <td style="width:25%; text-align:center; vertical-align:middle;">
+              <img
+                src="/autotrade/icon/{{ asset_info['id'] }}"
+                class="chart-link asset-selector"
+                data-asset-id="{{ asset_info['id'] }}"
+                data-asset-key="{{ asset }}"
+                data-chart-id="{{ asset_info.get('chart_id', '') }}"
+                alt="icon"
+                style="width:32px; height:32px; cursor:pointer;"
+              >
+            </td>
+
+            <!-- Ticker + Quote cell -->
+            <td style="vertical-align:middle;">
+              <a
+                href="#"
+                class="asset-selector chart-link"
+                data-asset-key="{{ asset }}"
+                data-asset-id="{{ asset_info['id'] }}"
+                data-chart-id="{{ asset_info.get('chart_id', '') }}"
+                style="font-size:16px;"
+              >
+                {{ asset }}
+              </a>
+              <br>
+              <span style="font-size:12px;">
+                Quote: <span id="quote-{{ asset | lower }}">Loading...</span>
+              </span>
+              <br>
+              <button
+                class="view-vestige"
+                data-asset-id="{{ asset_info['id'] }}"
+                style="margin-top:5px; font-size:12px; padding:4px 8px;"
+              >
+                View in Vestige
+              </button>
+            </td>
+          </tr>
+        </table>
+      </div>
+      <br>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Transaction Details Modal -->
+<div id="transactionModal" class="modal-overlay">
+  <div class="modal-dialog">
+    <button class="modal-close" data-close="transactionModal">&times;</button>
+    <h3>Transaction Details</h3>
+    <p id="transactionDetails"></p>
+    <div class="modal-buttons">
+      <a id="explorerLink" class="modal-button" target="_blank">View in Pera Explorer</a>
+      <button data-close="transactionModal">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Insufficient ALGO Balance Modal -->
+<div id="insufficientAlgoModal" class="modal-overlay">
+  <div class="modal-dialog">
+    <button class="modal-close" data-close="insufficientAlgoModal">&times;</button>
+    <h3>Insufficient ALGO Balance</h3>
+    <p>Minimum ALGO requirement not met. Please use Manage Assets to fund this wallet.</p>
+  </div>
+</div>
+
+<!-- Vestige Modal (for “View in Vestige”) -->
+<div id="vestigeModal" class="modal-overlay">
+  <div class="modal-dialog" style="max-width:800px; width:90%;">
+    <button class="modal-close" data-close="vestigeModal" style="position:absolute; top:8px; right:8px; font-size:20px; background:none; border:none; cursor:pointer;">
+      &times;
+    </button>
+    <h3 style="margin-top:0; font-size:18px; text-align:center;">
+      View Asset on Vestige
+    </h3>
+    <iframe
+      id="vestigeFrame"
+      src=""
+      width="100%"
+      height="600"
+      frameborder="0"
+      style="border:1px solid #ccc; border-radius:4px;"
+    ></iframe>
+    <div style="text-align:center; margin-top:10px;">
+      <button data-close="vestigeModal" style="padding:6px 12px; font-size:14px; cursor:pointer;">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // expose the Python dict as a JS object
+  const SUPPORTED_ASSETS = {{ SUPPORTED_ASSETS | tojson }};
+</script>
+<script src="/static/js/autotrade.js"></script>
+
+{% endblock %}

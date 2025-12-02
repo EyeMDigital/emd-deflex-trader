@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% block title %}Configuration{% endblock %}
+{% block content %}
+
+
+<!-- Keystore OOBE Setup -->
+<div class="card">
+  <h2>Keystore Setup</h2>
+  <p id="keystore-status">Checking keystore status…</p>
+  <div class="oobe-actions" style="display:flex; gap:.5rem; flex-wrap:wrap; align-items:center;">
+    <button id="setup-keyring-btn">Enable Auto‑Unlock (Keyring)</button>
+    <input type="password" id="unlock-passphrase-input" placeholder="Enter passphrase" style="max-width:240px;" />
+    <button id="unlock-keystore-btn">Unlock with Passphrase</button>
+  </div>
+  <small class="muted">Auto‑unlock uses the OS keyring; passphrase mode derives a master key without storing your passphrase.</small>
+  <br/>
+  <div style="margin-top:.5rem; display:flex; gap:.5rem; flex-wrap:wrap; align-items:center;">
+    <span class="pill-button" id="status-keystore">Keystore: Unknown</span>
+    <span class="pill-button" id="status-diagnostics">Env: Checking…</span>
+    <span class="pill-button" id="status-funding">Funding: Not Set</span>
+    <span class="pill-button" id="status-trading">Trading: 0</span>
+    <span class="pill-button" id="status-autotrade">Autotrade: Not Ready</span>
+  </div>
+</div>
+
+<!-- Getting Started Checklist -->
+<div class="card">
+  <h2>Getting Started</h2>
+  <ul id="oobe-checklist" style="list-style:none; padding:0; margin:0; display:grid; gap:.4rem;">
+    <li id="chk-keystore">• Keystore unlocked</li>
+    <li id="chk-funding">• Funding wallet set</li>
+    <li id="chk-indexer">• Price indexer reachable</li>
+  </ul>
+  <div style="margin-top:.6rem; display:flex; gap:.5rem; align-items:center; flex-wrap:wrap;">
+    <button id="readiness-test-btn">Test Autotrade Readiness</button>
+    <span id="readiness-result" class="muted">Run the test to confirm.</span>
+  </div>
+</div>
+
+
+<!-- Funding Wallet Section -->
+<div class="card">
+    <h2>Funding Wallet Configuration</h2>
+    <p id="funding-wallet-status">
+        Loading funding wallet...
+    </p>
+    <button data-open="funding-wallet-modal">Set Funding Wallet</button>
+	<button id="show-funding-wallet-mnemonic-btn">Show Funding Wallet Mnemonic</button>
+    <button id="delete-funding-wallet-btn" disabled>Delete Funding Wallet</button>
+</div>
+
+<div id="funding-wallet-modal" class="modal-overlay">
+  <div class="modal-dialog">
+    <button class="modal-close" data-close="funding-wallet-modal">&times;</button>
+    <h3>Set Funding Wallet</h3>
+    <textarea id="funding-wallet-mnemonic-input" placeholder="Enter funding wallet mnemonic"></textarea>
+    <div class="modal-buttons">
+      <button id="save-funding-wallet-btn">Save</button>
+      <button data-close="funding-wallet-modal">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<br>
+
+<!-- Set PIN For Mnemonic Viewing -->
+<div class="card" id="pin-card">
+    <h2>Mnemonic PIN Security</h2>
+    <p id="pin-help" class="muted">Set a PIN (4–8 digits) to protect mnemonic reveal.</p>
+    <div style="display:grid; gap:.4rem; max-width:340px;">
+      <input type="password" id="current-pin-input" placeholder="Current PIN" maxlength="8" style="display:none;" />
+      <input type="password" id="new-pin-input" placeholder="New PIN (4–8 digits)" maxlength="8" />
+      <input type="password" id="confirm-pin-input" placeholder="Confirm New PIN" maxlength="8" />
+      <button id="submit-pin-btn">Set PIN</button>
+    </div>
+    <small class="muted" id="pin-note">Do not share your PIN. It only gates viewing mnemonics; it does not encrypt them.</small>
+  </div>
+
+<!-- Trading Wallet Section -->
+<div class="card">
+    <h2>Trading Wallet Configuration</h2>
+    <input type="text" id="trading-wallet-name-input" placeholder="Enter wallet name" />
+    <div>
+        <input type="radio" id="create-new-trading-wallet" name="trading-wallet-action" value="create" checked />
+        <label for="create-new-trading-wallet">Create New Wallet</label>
+    </div>
+    <div>
+        <input type="radio" id="restore-trading-wallet" name="trading-wallet-action" value="restore" />
+        <label for="restore-trading-wallet">Restore Wallet</label>
+    </div>
+	<br>
+    <button id="proceed-trading-wallet-action">Proceed</button>
+</div>
+
+<div id="restore-trading-wallet-modal" class="modal-overlay">
+  <div class="modal-dialog">
+    <button class="modal-close" data-close="restore-trading-wallet-modal">&times;</button>
+    <h3>Restore Trading Wallet</h3>
+    <textarea id="trading-wallet-mnemonic-input" placeholder="Enter trading wallet mnemonic"></textarea>
+    <div class="modal-buttons">
+      <button id="save-trading-wallet-btn">Save</button>
+      <button data-close="restore-trading-wallet-modal">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<br>
+<!-- Trading Wallets List Section -->
+<div class="card">
+    <h2>Trading Wallets</h2>
+    <div id="trading-wallet-list">
+        Loading trading wallets...
+    </div>
+	<br>
+    <button id="rename-trading-wallet-btn" disabled>Rename Selected Wallet</button>
+
+	<button id="show-trading-wallet-mnemonic-btn" disabled>Show Selected Wallet Mnemonic</button>
+  <button id="replace-trading-wallet-mnemonic-btn" disabled>Re-enter Selected Wallet Mnemonic</button>
+	<!--<button id="show-mnemonic-qr-btn"
+        data-open="mnemonic-qr-modal"
+        disabled>
+	  Show Mnemonic QR Code
+	</button> -->
+
+    <button id="delete-trading-wallet-btn" disabled>Delete Selected Wallet</button>
+</div>
+<!-- QR Code Modal -->
+<div id="mnemonic-qr-modal" class="modal-overlay">
+  <div class="modal-dialog">
+    <button class="modal-close" data-close="mnemonic-qr-modal">&times;</button>
+    <h3>Mnemonic QR Code</h3>
+    <img id="mnemonic-qr-img" width="200" alt="Mnemonic QR">
+    <div class="modal-buttons">
+      <button data-close="mnemonic-qr-modal">Close</button>
+    </div>
+  </div>
+</div>
+
+<br>
+
+<!-- Reveal Mnemonic Modal -->
+<div id="reveal-mnemonic-modal" class="modal-overlay">
+  <div class="modal-dialog" style="max-width: 560px; width: 92%;">
+    <button class="modal-close" data-close="reveal-mnemonic-modal">&times;</button>
+    <h3>Reveal Mnemonic</h3>
+    <p class="muted">Visible for a short time, then hidden automatically.</p>
+    <textarea id="reveal-mnemonic-text" readonly style="width:100%; height:100px; border:1px solid var(--card-border); border-radius:10px; background: var(--card-bg); color: var(--text-color);"></textarea>
+    <div class="modal-buttons" style="margin-top:.5rem; display:flex; gap:.5rem;">
+      <button id="copy-mnemonic-btn">Copy</button>
+      <button data-close="reveal-mnemonic-modal">Close</button>
+    </div>
+    <div id="reveal-timer" class="muted" style="margin-top:.25rem;">Hidden in: —s</div>
+  </div>
+  </div>
+
+<!-- Keystore Backup / Restore -->
+<div class="card">
+  <h2>Backup & Restore</h2>
+  <p class="muted">Backup your encrypted keystore file to restore on another machine. The OS keyring or passphrase is still required to decrypt it.</p>
+  <div style="display:flex; gap:.5rem; flex-wrap:wrap; align-items:center;">
+    <button id="keystore-backup-btn">Download Encrypted Keystore</button>
+    <input type="file" id="keystore-restore-input" accept="application/json" style="display:none;" />
+    <button id="keystore-restore-btn">Restore Keystore File</button>
+  </div>
+  <small class="muted">Tip: Keep a paper backup of your mnemonic as well. The app never writes plaintext mnemonics to disk.</small>
+</div>
+
+<script src="/static/js/wallets.js"></script>
+
+{% endblock %}

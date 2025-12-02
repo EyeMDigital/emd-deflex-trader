@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+{% block title %}Manage Assets{% endblock %}
+{% block content %}
+
+<div class="grid-container grid-three-column">
+    <!-- Left Column: Funding Wallet Assets -->
+    <div class="card">
+    <h2>Funding Wallet Assets</h2>
+    <p>Total: <span id="funding-total-algo">0</span> ALGO</p>
+    <p>Available: <span id="funding-available-algo">0</span> ALGO</p>
+    <table id="funding-assets-table" class="asset-table">
+        <thead>
+            <tr>
+                <th>Asset (Ticker)</th>
+                <th>Balance</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- Rows will be dynamically added here -->
+        </tbody>
+    </table>
+</div>
+
+    <!-- Center Column: Detailed Asset Info -->
+    <div class="card">
+              
+		<div class="card">
+					 <!-- Transfer Section -->
+			<h3>Transfer Assets</h3>
+
+			<label for="from-wallet-dropdown">From Wallet:</label>
+			<select id="from-wallet-dropdown">
+				<!-- Options will be dynamically populated -->
+			</select>
+			<br><br>
+			<label for="to-wallet-dropdown">To Wallet:</label>
+			<select id="to-wallet-dropdown">
+				<!-- Options will be dynamically populated -->
+			</select>
+			<br><br>
+			<label for="asset-dropdown">Asset:</label>
+			<select id="asset-dropdown">
+				<option value="0">ALGO</option>
+			</select>
+			<p id="assetBalanceDisplay" style="margin-top: 5px; text-align: right; font-size: 12px;">
+				Balance: 0 ALGO
+			</p>
+
+			<div id="percentageButtons" style="display: flex; justify-content: center; gap: 5px; margin-top: 5px;">
+				<button class="percentage-btn" data-percentage="0.25">25%</button>
+				<button class="percentage-btn" data-percentage="0.50">50%</button>
+				<button class="percentage-btn" data-percentage="0.75">75%</button>
+				<button class="percentage-btn" data-percentage="1">MAX</button>
+			</div>
+			<br>
+			<label for="transfer-amount">Amount:</label>
+			<input type="number" id="transfer-amount" placeholder="Enter amount" step="0.000001">
+			<br><br>
+			<button id="transfer-btn">Transfer</button>
+		</div>
+		<br>
+		<div class="card">
+			<h3>Opt-Out Asset</h3>
+			<p>Select the wallet from the right column. Only assets with zero balance will be shown. If you want to opt out of an asset with a balance, use the transfer feature above to transfer the asset to another wallet.</p>
+			<label for="opt-out-asset-dropdown">Select Asset:</label>
+			<select id="opt-out-asset-dropdown">
+			  <option value="" disabled selected>— select an asset —</option>
+			</select>
+			<br>
+			<div style="text-align: right;">
+			  <button id="opt-out-btn" data-open="optOutModal" disabled>Opt-Out</button>
+			</div>
+
+
+		</div>
+		
+		
+
+    </div>
+
+    <!-- Right Column: Actions -->
+    <div class="card">
+		<h2>Trading Wallets</h2>
+		<label for="trading-wallet-dropdown">Select a Trading Wallet:</label>
+		<select id="trading-wallet-dropdown">
+			<!-- Options populated dynamically -->
+		</select>
+		<br><br>
+		<button id="show-address-qr-btn">Show Address QR</button>
+
+		<p>Total: <span id="trading-total-algo">0</span> ALGO</p>
+		<p>Available: <span id="trading-available-algo">0</span> ALGO</p>
+		<table id="trading-assets-table" class="asset-table">
+			<thead>
+				<tr>
+					<th>Asset (Ticker)</th>
+					<th>Balance</th>
+				</tr>
+			</thead>
+			<tbody>
+				<!-- Rows will be dynamically added here -->
+			</tbody>
+		</table>
+	</div>
+</div>
+<br>
+
+<div class="card">
+	<h3>Transaction Log</h3>
+		<table id="transaction-log-table" class="asset-table">
+			<thead>
+				<tr>
+					<th>Timestamp</th>
+					<th>Type</th>
+					<th>Sender - Receiver</th>
+					<th>Asset</th>
+					<th>Amount</th>
+					<th>Confirmation</th>
+				</tr>
+			</thead>
+			<tbody id="transaction-log-table-body">
+				<!-- Transactions will be dynamically added here -->
+			</tbody>
+		</table>
+</div>
+
+<!-- Spinner -->
+<div id="spinner" style="display: none;">
+    <div class="spinner"></div>
+</div>
+
+
+<!-- Opt-Out confirmation modal -->
+<div id="optOutModal" class="modal-overlay">
+  <div class="modal-dialog">
+    <button class="modal-close" data-close="optOutModal">&times;</button>
+    <p id="opt-out-confirmation-message">
+      Are you sure you want to opt out of this asset?
+    </p>
+    <div class="modal-buttons">
+      <button id="send-to-funding-btn" data-close="optOutModal">Opt-Out of Asset</button>
+
+      <button id="cancel-opt-out-btn" data-close="optOutModal">Cancel</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- Transaction Confirmation Dialog -->
+<div id="transactionConfirmationModal" class="modal-overlay">
+    <div class="modal-dialog">
+	  <button class="modal-close" data-close="transactionConfirmationModal">&times;</button>
+        <h3>Transaction Successful</h3>
+        <p id="transaction-confirmation-message"></p>
+        <button id="close-transaction-btn" data-close="transactionConfirmationModal">Close</button>
+    </div>
+</div>
+
+<!-- Address QR Modal -->
+  <div id="addressQrModal" class="modal-overlay">
+    <div class="modal-dialog">
+      <button class="modal-close" data-close="addressQrModal">&times;</button>
+      <h3>Wallet Address QR</h3>
+      <img id="address-qr-img"
+           src=""
+           alt="Address QR Code"
+           style="width:256px; height:256px; display:block; margin:0 auto;">
+      <div class="modal-buttons">
+        <button data-close="addressQrModal">Close</button>
+      </div>
+    </div>
+  </div>
+
+<script src="/static/js/assets.js?v=2"></script>
+
+
+
+{% endblock %}

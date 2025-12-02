@@ -1,0 +1,18 @@
+{
+  "funding_wallet": {
+    "Funding": {
+      "address": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "mnemonic": "[keystore]"
+    }
+  },
+  "trading_wallets": {
+    "EXAMPLE1": {
+      "address": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+      "mnemonic": "[keystore]"
+    },
+    "EXAMPLE2": {
+      "address": "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+      "mnemonic": "[keystore]"
+    }
+  }
+}

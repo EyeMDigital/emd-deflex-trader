@@ -1,0 +1,42 @@
+# Python artifacts
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+
+# Virtual environments
+.env/
+venv/
+.env
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Logs & runtime data
+autotrade_settings.json
+trade_history.json
+transaction_log.json
+wallet_balances.json
+wallet_balances_bak.json
+trading_status.json
+update_available.json
+wallets_config.json
+webview_userdata/
+
+# Sensitive keystore & potential backups
+storage/keystore.v1.json
+storage/keystore.*.json
+
+# Local config overrides
+*.local.json
+.env.secret
+
+# Build artifacts / distributables
+*.spec
+/dist/
+/build/
+
+# Node (if any frontend build later)
+node_modules/

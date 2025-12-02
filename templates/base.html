@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}Flask App{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+  </head>
+  <body>
+    <!-- COMPATIBILITY OVERLAY (runs immediately) -->
+    <div
+      id="compat-overlay"
+      style="
+        display: none;
+        position: fixed;
+        z-index: 9999;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: rgba(0, 0, 0, 0.85);
+        color: #ffffff;
+        font-family: sans-serif;
+        text-align: center;
+        padding-top: 20vh;
+        box-sizing: border-box;
+      "
+    >
+      <h1 style="font-size: 2rem; margin-bottom: 1rem;">
+        ⚠️ Incompatible Browser Engine Detected
+      </h1>
+      <p style="font-size: 1.2rem; margin-bottom: 2rem;">
+        The embedded browser (IE/MSHTML) is too old to run this application’s
+        features.<br />
+        Please install <strong>Microsoft Edge WebView2</strong> and restart the
+        app.<br />
+        <a href="https://aka.ms/webview2download"
+          style="color: #19d0ff; text-decoration: underline;"
+          >Download WebView2</a
+        >
+      </p>
+    </div>
+    <script>
+      ;(function () {
+        var ua = navigator.userAgent || "";
+        if (!ua.includes("Edg/")) {
+          var overlay = document.getElementById("compat-overlay");
+          overlay.style.display = "block";
+          document.body.style.pointerEvents = "none";
+        }
+      })();
+    </script>
+    <!-- END COMPATIBILITY OVERLAY -->
+
+    <header>
+      <nav>
+        <a href="{{ url_for('autotrade.autotrade') }}">Auto-Trade</a>
+		<a href="{{ url_for('defi.defi') }}">DeFi</a>
+        <a href="{{ url_for('manage_assets.manage_assets_page') }}">Manage Assets</a>
+        <a href="{{ url_for('configuration.configuration_page') }}">
+          Wallet Setup
+        </a>
+        <a href="{{ url_for('about.about') }}">About</a>
+		<!--<button id="btnBuyCard" style="margin-left:1rem; font-size:14px; padding:4px 8px;">Buy CARD</button>-->
+        <button id="theme-toggle" aria-label="Toggle theme" title="Toggle theme">Toggle Theme</button>
+      </nav>
+    </header>
+    <br />
+
+    <div class="card" id="funding-wallet-info">
+      <center>
+        Funding Wallet: <span id="wallet-display">{{ funding_wallet_address }}</span
+        ><br />
+        CARD Balance: <span id="card-balance-display">{{
+          funding_wallet_card_balance
+        }}</span
+        ><br />
+        You can enable <span id="max-bots-display">—</span> bots simultaneously.
+      </center>
+    </div>
+
+    <!-- Base.html → just before </body> -->
+    <!-- Update Available Modal Stub -->
+    <div id="updateModal" class="modal-overlay">
+      <div class="modal-dialog">
+        <button class="modal-close" data-close="updateModal">&times;</button>
+        <div id="updateModalContent"></div>
+      </div>
+    </div>
+
+    <main>{% block content %}{% endblock %}</main>
+
+    <footer>
+	<div class="card">
+      <p>© 2025 EyeMDigital - EMD Trader Version: {{ VERSION }} - Access this app on your local network at:
+        <strong>http://{{ local_ip }}:5000</strong></p>
+      <p>
+        Powered by Deflex
+      </p>
+	</div>
+    </footer>
+	
+	 <!-- ─── Buy CARD Modal ────────────────────────────────────────────────────── -->
+    <div id="buyCardModal" class="modal-overlay">
+      <div class="modal-dialog" style="max-width: 500px; width:90%;">
+        <button class="modal-close" data-close="buyCardModal"
+                style="position:absolute; top:8px; right:8px; font-size:20px; background:none; border:none; cursor:pointer;">
+          &times;
+        </button>
+
+        <h3 style="margin-top:0; font-size:18px; text-align:center;">
+          Purchase CARD Tokens
+        </h3>
+
+        <!-- ─── Form for fixed-output quote ─────────────────────────────── -->
+        <form id="buyCardForm" style="padding:0 1rem;">
+          <!-- 1) Payment asset choice -->
+          <div style="margin-bottom: 0.75rem;">
+            <label>
+              <input type="radio" name="payAsset" value="ALGO" checked>
+              Pay with ALGO
+            </label>
+            &nbsp;&nbsp;
+            <label>
+              <input type="radio" name="payAsset" value="USDC">
+              Pay with USDC
+            </label>
+          </div>
+
+          <!-- 2) CARD amount (fixed output) -->
+          <div style="margin-bottom: 0.75rem;">
+            <label for="cardAmount" style="display:block; margin-bottom:0.25rem;">
+              Number of CARD tokens to receive:
+            </label>
+            <input type="number" id="cardAmount" name="cardAmount"
+                   min="0.001" step="0.001" placeholder="e.g. 10.0"
+                   style="width:100%; padding:6px; border:1px solid #ccc; border-radius:4px;">
+          </div>
+
+          <!-- 3) Quote display -->
+          <div id="cardQuote" style="margin-bottom: 1rem; font-size:14px; color:#333;">
+            Cost: <span id="cardQuoteValue">–</span>
+            <span id="cardQuoteAsset"></span>
+          </div>
+
+          <!-- 4) Buttons: Get Quote + Confirm Buy -->
+          <div style="text-align:center; margin-top:1rem;">
+            <button type="button" id="btnGetCardQuote"
+                    style="padding:6px 12px; font-size:14px; margin-right:0.5rem; cursor:pointer;">
+              Get Quote
+            </button>
+            <button type="button" id="btnConfirmBuyCard"
+                    style="padding:6px 12px; font-size:14px; cursor:pointer;" disabled>
+              Confirm Purchase
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <!-- ─────────────────────────────────────────────────────────────────────── -->
+
+    <script src="{{ url_for('static', filename='js/scripts.js') }}"></script>
+    <script>
+      // expose the version from Jinja
+      window.LOCAL_VERSION = "{{ VERSION }}";
+    </script>
+	<script src="{{ url_for('static', filename='js/buy_card.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/update.js') }}"></script>
+  </body>
+</html>

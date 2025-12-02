@@ -1,0 +1,9 @@
+{
+  "EXAMPLE1": {
+    "asset": "ASA_ID_OR_SYMBOL",
+    "buy_price": "1.23",
+    "sell_price": "1.45",
+    "trade_mode": "profit",
+    "slippage_pct": 0.5
+  }
+}

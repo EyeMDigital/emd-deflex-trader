@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block title %}About{% endblock %}
+{% block content %}
+
+<h1>Welcome to the Auto-Trader App</h1>
+<p>Welcome to the Auto-Trader App, a comprehensive solution for managing and automating your cryptocurrency trading on the 
+    Algorand blockchain. I built this app for my personal use but am making it available to others who are interested. 
+    This app provides a seamless interface for configuring wallets, managing assets, and setting up automated trading strategies. 
+    Below is a guide to help you get started with each module of the app.</p>
+<p>There is no donation or extra fee on sells. There is no limit to the 
+    number of bots you can configure, but there is a 10 $CARD token requirement for each trading bot that is enabled. Should you 
+    attempt to enable more bots than you have $CARD tokens, the app will prompt you to add more tokens to your wallet or disable a 
+    currently enabled bot.
+</p>
+<p>The 10 $CARD token requirement helps prevent abuse. Your $CARD tokens 
+    are not spent, but rather stay in your wallet to enable the bot. You can disable a bot at any time to free up the 10 $CARD 
+    tokens for another bot. The tokens are yours to keep and can be used to enable bots at any time.
+</p>
+<h2>Configuration</h2>
+<p>The Configuration module allows you to set up and manage your funding and trading wallets. Take care to protect your PC. The keys 
+    to your wallet are stored in the app. This allows the app to sign transactions on your behalf. The keys are encrypted and stored
+    in the browser's local storage. The keys are never sent to the server. Remember to back up your keys and encryption key. If you
+    lose your keys, you will lose access to your wallets. 
+    
+    <p>Follow these steps to get started:</p>
+<ol>
+    <li><strong>Set Funding Wallet:</strong> Click the "Set Funding Wallet" button and enter the mnemonic phrase for your funding wallet. This wallet will be used to fund your trading activities.</li>
+    <li><strong>Add Trading Wallet:</strong> Enter a name for your trading wallet and choose whether to create a new wallet or restore an existing one using a mnemonic phrase. Click "Proceed" and follow the prompts to complete the setup.</li>
+    <li><strong>View Wallet Mnemonics:</strong> You can view the mnemonic phrases for your funding and trading wallets by selecting the respective wallet and clicking the "Show Mnemonic" button.</li>
+    <li><strong>Backup and Restore Configuration:</strong> Use the backup and restore options to securely save and restore your wallet configurations. Ensure you also back up your encryption key for restoring configurations.</li>
+</ol>
+
+<h2>Manage Assets</h2>
+<p>The Manage Assets module allows you to view and manage the assets in your funding and trading wallets. Follow these steps to get started:</p>
+<ol>
+    <li><strong>View Funding Wallet Assets:</strong> The left column displays the assets in your funding wallet, including the total and available ALGO balance.</li>
+    <li><strong>Transfer Assets:</strong> Use the transfer section in the center column to transfer assets between wallets. Select the source and destination wallets, choose the asset, and enter the amount to transfer.</li>
+    <li><strong>Opt-Out of Assets:</strong> If you wish to opt-out of an asset, select the asset from the dropdown and click the "Opt-Out" button. Follow the prompts to complete the opt-out process.</li>
+    <li><strong>View Trading Wallet Assets:</strong> The right column displays the assets in your selected trading wallet. Use the dropdown to switch between different trading wallets.</li>
+    <li><strong>Transaction Log:</strong> The transaction log at the bottom of the page displays a history of all transactions, including transfers and opt-outs.</li>
+</ol>
+
+<h2>Auto-Trade</h2>
+<p>The Auto-Trade module allows you to configure and automate your trading strategies. Follow these steps to get started:</p>
+<ol>
+    <li><strong>Configure Auto-Trader:</strong> Select a wallet and asset, then enter the buy and sell prices. Click "Save Configuration" to save your settings. You can also remove an existing configuration by selecting the wallet and clicking "Remove Configuration".</li>
+    <li><strong>View Trading Status:</strong> The trading status section displays the current status of your trading configurations. Use the toggle switches to enable or disable trading for each wallet.</li>
+    <li><strong>View Asset Prices:</strong> The chart section displays the current prices of supported assets. Click on an asset to update the chart and view detailed price information.</li>
+    <li><strong>Transaction History:</strong> The transaction history section displays a log of all trades executed by the auto-trader. Click on a transaction to view detailed information.</li>
+</ol>
+
+<p>Nothing in this should be considered financial or trading advice. This is a personal project that I am sharing with the 
+    community. I hope you find it useful and welcome any feedback or suggestions for improvement. I have plans to add more features
+    and functionality in the future, but I have no timeline. It's built as I have inspiration and time. I may never release another
+    update, but it is functional and stable in its current state. It works well for me and executes pretty reliably. 
+</p>
+<p>Prices supplied by Vestige will differ from the exact quotes received from Deflex (the aggregator used here). Not all
+    price moves will be captured, and the app may not always be able to execute a trade at the exact price you set. The app will do its
+    best to execute trades as close to the target price as possible. It will miss some trades due to volatility. If your trading range is 
+    too narrow, your trade may not profit due to price impact and slippage. Do your research and set your trading ranges accordingly. You can 
+    get an idea of the price impact by looking at swaps of the expected amount on Deflex.</p>
+<p>  
+    Not every trade will be profitable, and there is a risk of loss. Please trade responsibly and only with funds you can afford
+    to lose. I am not responsible for any losses incurred while using this app. I am not a financial advisor. I'm just an Algorand enthusiast
+    who built this app for fun and to help others automate their trading. Enjoy the app and happy trading!
+</p>
+
+<p><a href="#" id="openTOS">Terms of Service and Waiver of Liability</a></p>
+
+<!-- TOS Modal -->
+<div id="tosModal" class="modal">
+    <div class="modal-content">
+        <span class="close">&times;</span>
+        <h2>Terms of Service and Waiver of Liability</h2>
+        <p>By using this app, you agree to the following terms and conditions:</p>
+        <ul style="text-align: left;">
+            <li>This app is provided "as is" without any warranties or guarantees. The developer is not responsible for any losses or damages incurred while using this app.</li>
+            <li>You are solely responsible for your trading decisions and the management of your funds. The developer is not a financial advisor and does not provide financial or trading advice.</li>
+            <li>Trading cryptocurrencies involves significant risk, and you should only trade with funds you can afford to lose. The developer is not responsible for any losses incurred while using this app.</li>
+            <li>The app may not always execute trades at the exact price you set due to market volatility and other factors. The developer is not responsible for any missed trades or losses resulting from price slippage or other factors.</li>
+            <li>You are responsible for securing your wallet keys and encryption key. The developer is not responsible for any losses resulting from the loss or theft of your keys.</li>
+            <li>The developer reserves the right to update or discontinue the app at any time without notice.</li>
+        </ul>
+        <p>If you do not agree to these terms, please do not use this app.</p>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var modal = document.getElementById("tosModal");
+    var btn = document.getElementById("openTOS");
+    var span = document.getElementsByClassName("close")[0];
+
+    btn.onclick = function() {
+        modal.style.display = "block";
+    }
+
+    span.onclick = function() {
+        modal.style.display = "none";
+    }
+
+    window.onclick = function(event) {
+        if (event.target == modal) {
+            modal.style.display = "none";
+        }
+    }
+});
+</script>
+<style>
+    /* Style for the modal */
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: 60%;
+        max-width: 800px;
+        background-color: var(--card-bg);
+        color: var(--text-color);
+        border-radius: 8px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        padding: 20px;
+        text-align: center;
+        border: 1px solid var(--card-border);
+    }
+    
+    .modal-content {
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+        white-space: normal;
+        max-width: 100%;
+    }
+    
+    .close {
+        color: var(--text-color);
+        float: right;
+        font-size: 28px;
+        font-weight: bold;
+    }
+    
+    .close:hover,
+    .close:focus {
+        color: #000;
+        text-decoration: none;
+        cursor: pointer;
+    }
+    </style>
+{% endblock %}
